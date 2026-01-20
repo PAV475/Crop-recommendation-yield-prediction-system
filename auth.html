@@ -1,0 +1,427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login / Sign Up - SmartCrop</title>
+    <link rel="stylesheet" href="/styles_new.css">
+    <link rel="stylesheet" href="/login_styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        .auth-container.compact {
+            gap: 2rem;
+        }
+        
+        .auth-header {
+            text-align: center;
+            margin-bottom: 1.5rem;
+        }
+        
+        .auth-tabs {
+            display: flex;
+            gap: 1rem;
+            margin-bottom: 1.5rem;
+            border-bottom: 2px solid var(--border-green);
+        }
+        
+        .auth-tab {
+            flex: 1;
+            padding: 1rem;
+            text-align: center;
+            background: transparent;
+            border: none;
+            color: var(--text-light);
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+        }
+        
+        .auth-tab.active {
+            color: var(--primary-green);
+        }
+        
+        .auth-tab.active::after {
+            content: '';
+            position: absolute;
+            bottom: -2px;
+            left: 0;
+            right: 0;
+            height: 3px;
+            background: var(--primary-green);
+            border-radius: 3px 3px 0 0;
+        }
+        
+        .auth-tab:hover {
+            color: var(--primary-green);
+        }
+        
+        .auth-form-container {
+            display: none;
+        }
+        
+        .auth-form-container.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+    </style>
+</head>
+<body class="auth-body">
+    <div class="auth-container compact">
+        <div class="auth-card">
+            <div class="auth-header">
+                <div class="auth-logo-small">
+                    <i class="fas fa-seedling"></i>
+                </div>
+                <h1 class="auth-title">SmartCrop</h1>
+            </div>
+            
+            <!-- Tabs -->
+            <div class="auth-tabs">
+                <button class="auth-tab active" id="loginTab" onclick="switchTab('login', this)">
+                    Login
+                </button>
+                <button class="auth-tab" id="signupTab" onclick="switchTab('signup', this)">
+                    Sign Up
+                </button>
+            </div>
+            
+            <!-- Login Form -->
+            <div id="loginFormContainer" class="auth-form-container active">
+                <form id="loginForm" class="auth-form">
+                    <div class="auth-input-group">
+                        <label for="loginEmail" class="auth-label">Email</label>
+                        <input type="email" id="loginEmail" class="auth-input" required>
+                    </div>
+                    
+                    <div class="auth-input-group">
+                        <label for="loginPassword" class="auth-label">Password</label>
+                        <input type="password" id="loginPassword" class="auth-input" required autocomplete="current-password">
+                        <i class="fas fa-eye auth-toggle-password" onclick="togglePassword('loginPassword', this)"></i>
+                    </div>
+                    
+                    <div class="auth-options">
+                        <label class="auth-checkbox">
+                            <input type="checkbox" checked>
+                            <span>Remember me</span>
+                        </label>
+                        <a href="/forgot-password" class="auth-link">Forgot password?</a>
+                    </div>
+                    
+                    <button type="submit" class="auth-button">
+                        Log in
+                    </button>
+                </form>
+            </div>
+            
+            <!-- Signup Form -->
+            <div id="signupFormContainer" class="auth-form-container">
+                <form id="signupForm" class="auth-form">
+                    <div class="auth-input-group">
+                        <label for="signupName" class="auth-label">Name</label>
+                        <input type="text" id="signupName" class="auth-input" required>
+                    </div>
+                    
+                    <div class="auth-input-group">
+                        <label for="signupEmail" class="auth-label">Email</label>
+                        <input type="email" id="signupEmail" class="auth-input" required>
+                    </div>
+                    
+                    <div class="auth-input-group">
+                        <label for="signupPassword" class="auth-label">Password</label>
+                        <input type="password" id="signupPassword" class="auth-input" required autocomplete="new-password">
+                        <i class="fas fa-eye auth-toggle-password" onclick="togglePassword('signupPassword', this)"></i>
+                    </div>
+                    
+                    <button type="submit" class="auth-button">
+                        Create account
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Error/Success Message Container -->
+    <div id="messageContainer" style="position: fixed; top: 20px; right: 20px; z-index: 10000; max-width: 400px;"></div>
+    
+    <script>
+        // Message display functions
+        function showError(message) {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = `
+                <div style="background: rgba(180, 40, 40, 0.98); color: #fff; padding: 1rem 1.6rem; border-radius: 999px; 
+                            box-shadow: 0 10px 30px rgba(0,0,0,0.6); margin-bottom: 1rem; 
+                            display: flex; align-items: center; gap: 0.75rem; animation: slideIn 0.3s ease; 
+                            border: 1px solid rgba(255, 140, 140, 0.9);">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            setTimeout(clearError, 5000);
+        }
+        
+        function showSuccess(message) {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = `
+                <div style="background: linear-gradient(135deg, #1aff8c, #0fd36a); color: #020604; padding: 0.95rem 1.8rem; border-radius: 999px; 
+                            box-shadow: 0 14px 40px rgba(0,0,0,0.7), 0 0 24px rgba(26,255,140,0.7); margin-bottom: 1rem; 
+                            display: flex; align-items: center; gap: 0.75rem; animation: slideIn 0.3s ease; 
+                            border: 1px solid rgba(232,255,244,0.9); font-weight: 600; letter-spacing: 0.3px;">
+                    <i class="fas fa-check-circle"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+        }
+        
+        function clearError() {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = '';
+        }
+        
+        // Add slide-in animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+        
+        function switchTab(tab, tabElement) {
+            // Update tabs
+            document.querySelectorAll('.auth-tab').forEach(t => t.classList.remove('active'));
+            if (tabElement) {
+                tabElement.classList.add('active');
+            } else {
+                // Fallback if tabElement not provided
+                if (tab === 'login') {
+                    document.getElementById('loginTab').classList.add('active');
+                } else {
+                    document.getElementById('signupTab').classList.add('active');
+                }
+            }
+            
+            // Update forms
+            document.getElementById('loginFormContainer').classList.remove('active');
+            document.getElementById('signupFormContainer').classList.remove('active');
+            
+            if (tab === 'login') {
+                document.getElementById('loginFormContainer').classList.add('active');
+            } else {
+                document.getElementById('signupFormContainer').classList.add('active');
+            }
+        }
+        
+        function togglePassword(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+        
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            // Basic validation
+            if (!email || !password) {
+                showError('Please fill in all fields');
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+            submitBtn.disabled = true;
+            clearError();
+            
+            try {
+                // Call login API
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password }),
+                    credentials: 'include' // Important for session cookies
+                });
+                
+                // Check if response is ok
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ error: 'Server error' }));
+                    showError(errorData.error || `Server error: ${response.status}`);
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                    return;
+                }
+                
+                const data = await response.json();
+                
+                console.log('Login response:', data); // Debug log
+                
+                if (data.success) {
+                    // Store user info in localStorage for frontend use
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('userEmail', data.user.email);
+                    localStorage.setItem('userName', data.user.name);
+                    
+                    // Show success message
+                    showSuccess('Login successful! Redirecting...');
+                    
+                    // Redirect to dashboard
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 500);
+                } else {
+                    showError(data.error || 'Login failed. Please try again.');
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showError('Network error. Please check your connection and try again.');
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+        
+        // Signup form handler
+        document.getElementById('signupForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('signupName').value.trim();
+            const email = document.getElementById('signupEmail').value.trim();
+            const password = document.getElementById('signupPassword').value;
+            
+            // Basic validation
+            if (!name || !email || !password) {
+                showError('Please fill in all fields');
+                return;
+            }
+            
+            if (name.length < 2) {
+                showError('Name must be at least 2 characters');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showError('Password must be at least 6 characters');
+                return;
+            }
+            
+            // Email validation
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showError('Please enter a valid email address');
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating account...';
+            submitBtn.disabled = true;
+            clearError();
+            
+            try {
+                // Call signup API
+                const response = await fetch('/api/auth/signup', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ name, email, password }),
+                    credentials: 'include' // Important for session cookies
+                });
+                
+                // Check if response is ok
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ error: 'Server error' }));
+                    showError(errorData.error || `Server error: ${response.status}`);
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                    return;
+                }
+                
+                const data = await response.json();
+                
+                console.log('Signup response:', data); // Debug log
+                
+                if (data.success) {
+                    // Show success message
+                    showSuccess('Account created successfully! Please login to continue...');
+                    
+                    // Redirect to login tab (not dashboard)
+                    setTimeout(() => {
+                        // Switch to login tab
+                        switchTab('login', document.getElementById('loginTab'));
+                        // Clear signup form
+                        document.getElementById('signupForm').reset();
+                        // Pre-fill email in login form
+                        document.getElementById('loginEmail').value = email;
+                    }, 1500);
+                } else {
+                    showError(data.error || 'Signup failed. Please try again.');
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Signup error:', error);
+                showError('Network error. Please check your connection and try again.');
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+        
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', function() {
+            // Check URL parameter or path for initial tab
+            const urlParams = new URLSearchParams(window.location.search);
+            const tab = urlParams.get('tab');
+            const path = window.location.pathname;
+            
+            // Ensure login form is visible by default
+            if (tab === 'signup' || path === '/signup') {
+                switchTab('signup', document.getElementById('signupTab'));
+            } else {
+                switchTab('login', document.getElementById('loginTab'));
+            }
+        });
+        
+        // Also run immediately in case DOM is already loaded
+        const urlParams = new URLSearchParams(window.location.search);
+        const tab = urlParams.get('tab');
+        const path = window.location.pathname;
+        
+        if (tab === 'signup' || path === '/signup') {
+            setTimeout(() => switchTab('signup', document.getElementById('signupTab')), 100);
+        } else {
+            setTimeout(() => switchTab('login', document.getElementById('loginTab')), 100);
+        }
+    </script>
+</body>
+</html>
+

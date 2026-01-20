@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Login - SmartCrop</title>
+    <link rel="stylesheet" href="/styles_new.css">
+    <link rel="stylesheet" href="/login_styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="auth-body">
+    <div class="auth-container">
+        <div class="auth-left-panel">
+            <div class="auth-icon-large">
+                <i class="fas fa-seedling"></i>
+            </div>
+        </div>
+        
+        <div class="auth-right-panel">
+            <div class="auth-card">
+                <div class="auth-logo-small">
+                    <i class="fas fa-seedling"></i>
+                </div>
+                <h1 class="auth-title">SmartCrop</h1>
+                <h2 class="auth-subtitle">Login</h2>
+                
+                <form id="loginForm" class="auth-form">
+                    <div class="auth-input-group">
+                        <label for="loginEmail" class="auth-label">Email</label>
+                        <input type="email" id="loginEmail" class="auth-input" placeholder="Enter your email" required autocomplete="email">
+                    </div>
+                    
+                    <div class="auth-input-group">
+                        <label for="loginPassword" class="auth-label">Password</label>
+                        <div class="auth-input-wrapper">
+                            <input type="password" id="loginPassword" class="auth-input" placeholder="Enter your password" required autocomplete="current-password">
+                            <i class="fas fa-eye auth-toggle-password" onclick="togglePassword('loginPassword', this)"></i>
+                        </div>
+                    </div>
+                    
+                    <div class="auth-options">
+                        <label class="auth-checkbox">
+                            <input type="checkbox" checked>
+                            <span>Remember me</span>
+                        </label>
+                        <a href="/forgot-password" class="auth-link">Forgot password?</a>
+                    </div>
+                    
+                    <button type="submit" class="auth-button">
+                        <i class="fas fa-sign-in-alt"></i> Log in
+                    </button>
+                    
+                    <div class="auth-divider">
+                        <span>Don't have an account?</span>
+                    </div>
+                    
+                    <a href="/signup.html" class="auth-link-button">
+                        <i class="fas fa-user-plus"></i> Sign Up
+                    </a>
+                </form>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Message Container -->
+    <div id="messageContainer" style="position: fixed; top: 20px; right: 20px; z-index: 10000; max-width: 400px;"></div>
+    
+    <script>
+        // Message display functions
+        function showError(message) {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = `
+                <div style="background: #ff4444; color: white; padding: 1rem 1.5rem; border-radius: 8px; 
+                            box-shadow: 0 4px 12px rgba(0,0,0,0.3); margin-bottom: 1rem; 
+                            display: flex; align-items: center; gap: 0.75rem; animation: slideIn 0.3s ease;">
+                    <i class="fas fa-exclamation-circle"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+            setTimeout(clearMessage, 5000);
+        }
+        
+        function showSuccess(message) {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = `
+                <div style="background: #00ff88; color: #051a0d; padding: 1rem 1.5rem; border-radius: 8px; 
+                            box-shadow: 0 4px 12px rgba(0,0,0,0.3); margin-bottom: 1rem; 
+                            display: flex; align-items: center; gap: 0.75rem; animation: slideIn 0.3s ease;">
+                    <i class="fas fa-check-circle"></i>
+                    <span>${message}</span>
+                </div>
+            `;
+        }
+        
+        function clearMessage() {
+            const container = document.getElementById('messageContainer');
+            container.innerHTML = '';
+        }
+        
+        function togglePassword(inputId, icon) {
+            const input = document.getElementById(inputId);
+            if (input.type === 'password') {
+                input.type = 'text';
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            } else {
+                input.type = 'password';
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+        
+        // Login form handler
+        document.getElementById('loginForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            
+            const email = document.getElementById('loginEmail').value.trim();
+            const password = document.getElementById('loginPassword').value;
+            
+            // Basic validation
+            if (!email || !password) {
+                showError('Please fill in all fields');
+                return;
+            }
+            
+            // Show loading state
+            const submitBtn = this.querySelector('button[type="submit"]');
+            const originalText = submitBtn.innerHTML;
+            submitBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Logging in...';
+            submitBtn.disabled = true;
+            clearMessage();
+            
+            try {
+                // Call login API
+                const response = await fetch('/api/auth/login', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({ email, password }),
+                    credentials: 'include'
+                });
+                
+                // Check if response is ok
+                if (!response.ok) {
+                    const errorData = await response.json().catch(() => ({ error: 'Server error' }));
+                    showError(errorData.error || `Server error: ${response.status}`);
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                    return;
+                }
+                
+                const data = await response.json();
+                
+                console.log('Login response:', data); // Debug log
+                
+                if (data.success) {
+                    // Store user info in localStorage
+                    localStorage.setItem('isLoggedIn', 'true');
+                    localStorage.setItem('userEmail', data.user.email);
+                    localStorage.setItem('userName', data.user.name);
+                    
+                    // Show success message
+                    showSuccess('Login successful! Redirecting...');
+                    
+                    // Redirect to dashboard
+                    setTimeout(() => {
+                        window.location.href = '/';
+                    }, 500);
+                } else {
+                    showError(data.error || 'Login failed. Please try again.');
+                    submitBtn.innerHTML = originalText;
+                    submitBtn.disabled = false;
+                }
+            } catch (error) {
+                console.error('Login error:', error);
+                showError('Network error. Please check your connection and try again.');
+                submitBtn.innerHTML = originalText;
+                submitBtn.disabled = false;
+            }
+        });
+        
+        // Add slide-in animation
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from {
+                    transform: translateX(400px);
+                    opacity: 0;
+                }
+                to {
+                    transform: translateX(0);
+                    opacity: 1;
+                }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

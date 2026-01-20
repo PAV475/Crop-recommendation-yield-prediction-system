@@ -1,0 +1,548 @@
+/* ===== Auth Pages Styles ===== */
+.auth-body {
+    /* Bright green cinematic background like the reference screenshot */
+    background:
+        /* Soft glow behind card */
+        radial-gradient(circle at 55% 50%, rgba(26, 255, 140, 0.42) 0%, rgba(26, 255, 140, 0.20) 20%, transparent 48%),
+        /* Overall green haze */
+        linear-gradient(135deg, #02170d 0%, #05301a 40%, #0a3f23 70%, #0c4a2a 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 2rem;
+    position: relative;
+    overflow: hidden;
+}
+
+/* Speckled background effect */
+.auth-body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* Tight halo hugging the auth card, strongest on right side */
+    background-image:
+        radial-gradient(circle at 60% 52%, rgba(26, 255, 140, 0.55) 0%, rgba(26, 255, 140, 0.24) 22%, transparent 48%),
+        radial-gradient(circle at 50% 48%, rgba(26, 255, 140, 0.26) 0%, transparent 55%),
+        radial-gradient(circle at 85% 72%, rgba(26, 255, 140, 0.16) 0%, transparent 60%);
+    pointer-events: none;
+}
+
+/* Digital speckles effect */
+.auth-body::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    /* Grain / dust texture, denser on the left side like the reference */
+    background-image:
+        radial-gradient(1px 1px at 8% 20%, rgba(255, 255, 255, 0.10), transparent),
+        radial-gradient(1px 1px at 18% 40%, rgba(26, 255, 140, 0.28), transparent),
+        radial-gradient(1px 1px at 28% 65%, rgba(26, 255, 140, 0.22), transparent),
+        radial-gradient(1px 1px at 45% 30%, rgba(255, 255, 255, 0.06), transparent),
+        radial-gradient(1px 1px at 70% 80%, rgba(26, 255, 140, 0.18), transparent);
+    background-size: 180px 180px, 240px 240px, 200px 200px, 260px 260px, 220px 220px;
+    background-position: 0 0, 80px 120px, 40px 260px, 220px 60px, 420px 360px;
+    pointer-events: none;
+    opacity: 0.58;
+}
+
+.auth-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4rem;
+    max-width: 1200px;
+    width: 100%;
+    position: relative;
+    z-index: 1;
+}
+
+.auth-left {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 300px;
+}
+
+.auth-right {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-width: 400px;
+}
+
+.auth-icon-large {
+    width: 300px;
+    height: 300px;
+    border: 4px solid #00ff88;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 8rem;
+    color: #00ff88;
+    animation: pulse 2s infinite;
+    position: relative;
+    box-shadow: 
+        0 0 30px rgba(0, 255, 136, 0.5),
+        0 0 60px rgba(0, 255, 136, 0.3),
+        0 0 90px rgba(0, 255, 136, 0.2);
+    background: radial-gradient(circle, rgba(0, 255, 136, 0.1) 0%, transparent 70%);
+}
+
+.auth-icon-large::before {
+    content: '';
+    position: absolute;
+    width: 320px;
+    height: 320px;
+    border: 2px solid #00ff88;
+    border-radius: 50%;
+    animation: ripple 2s infinite;
+    opacity: 0.6;
+}
+
+.auth-icon-large::after {
+    content: '';
+    position: absolute;
+    width: 340px;
+    height: 340px;
+    border: 1px solid #00ff88;
+    border-radius: 50%;
+    animation: ripple 2.5s infinite;
+    opacity: 0.4;
+    animation-delay: 0.5s;
+}
+
+.auth-container.compact {
+    gap: 2rem;
+}
+
+.auth-container.compact .auth-logo-large {
+    display: none;
+}
+
+.auth-logo-large {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.auth-logo-icon {
+    width: 250px;
+    height: 250px;
+    border: 4px solid #00ff88;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 6rem;
+    color: #00ff88;
+    animation: pulse 2s infinite;
+    position: relative;
+    box-shadow: 
+        0 0 20px rgba(0, 255, 136, 0.5),
+        0 0 40px rgba(0, 255, 136, 0.3),
+        0 0 60px rgba(0, 255, 136, 0.2);
+    background: radial-gradient(circle, rgba(0, 255, 136, 0.1) 0%, transparent 70%);
+}
+
+.auth-logo-icon::before {
+    content: '';
+    position: absolute;
+    width: 270px;
+    height: 270px;
+    border: 2px solid #00ff88;
+    border-radius: 50%;
+    animation: ripple 2s infinite;
+    opacity: 0.6;
+}
+
+.auth-logo-icon::after {
+    content: '';
+    position: absolute;
+    width: 290px;
+    height: 290px;
+    border: 1px solid #00ff88;
+    border-radius: 50%;
+    animation: ripple 2.5s infinite;
+    opacity: 0.4;
+    animation-delay: 0.5s;
+}
+
+.auth-card {
+    /* Glassy dark card with neon edge glow */
+    background: linear-gradient(145deg, rgba(3, 10, 8, 0.96), rgba(6, 18, 14, 0.96));
+    border: 1.6px solid rgba(26, 255, 140, 0.85);
+    border-radius: 26px;
+    padding: 2.6rem 2.6rem 2.3rem;
+    width: 100%;
+    max-width: 470px;
+    box-shadow:
+        0 28px 80px rgba(0, 0, 0, 0.85),
+        0 0 40px rgba(26, 255, 140, 0.55),
+        0 0 80px rgba(26, 255, 140, 0.35),
+        inset 0 0 26px rgba(26, 255, 140, 0.18);
+    position: relative;
+    backdrop-filter: blur(22px);
+}
+
+.auth-container.compact .auth-card {
+    padding: 2rem;
+    max-width: 420px;
+}
+
+.auth-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: linear-gradient(90deg, #1aff8c, #0fd36a, #1aff8c);
+    border-radius: 26px 26px 0 0;
+    box-shadow:
+        0 0 14px rgba(26, 255, 140, 0.8),
+        0 0 30px rgba(26, 255, 140, 0.6);
+}
+
+.auth-logo-small {
+    width: 60px;
+    height: 60px;
+    background: transparent;
+    border: 2px solid #00ff88;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.8rem;
+    color: #00ff88;
+    margin: 0 auto 1rem;
+    animation: float 3s ease-in-out infinite;
+    box-shadow: 0 0 15px rgba(0, 255, 136, 0.4);
+    position: relative;
+}
+
+.auth-header {
+    text-align: center;
+    margin-bottom: 1.5rem;
+}
+
+.auth-container.compact .auth-logo-small {
+    width: 55px;
+    height: 55px;
+    font-size: 1.6rem;
+    margin-bottom: 0.75rem;
+}
+
+.auth-logo-small::before {
+    content: '';
+    position: absolute;
+    width: 80px;
+    height: 80px;
+    border: 1px solid #00ff88;
+    border-radius: 50%;
+    animation: ripple 2s infinite;
+    opacity: 0.5;
+}
+
+.auth-title {
+    text-align: center;
+    font-size: 2.6rem;
+    color: #1aff8c;
+    margin: 0;
+    font-weight: 700;
+    letter-spacing: 1.2px;
+    text-shadow: 0 0 16px rgba(26, 255, 140, 0.75);
+}
+
+.auth-container.compact .auth-title {
+    font-size: 2.2rem;
+    margin-bottom: 0;
+}
+
+.auth-subtitle {
+    text-align: center;
+    font-size: 1.5rem;
+    color: #ffffff;
+    margin-bottom: 1.5rem;
+    font-weight: 600;
+    letter-spacing: 1px;
+}
+
+.auth-container.compact .auth-subtitle {
+    display: none;
+}
+
+.auth-form {
+    display: flex;
+    flex-direction: column;
+    gap: 1.2rem;
+}
+
+.auth-container.compact .auth-form {
+    gap: 1rem;
+}
+
+.auth-input-group {
+    position: relative;
+    margin-bottom: 1.2rem;
+}
+
+.auth-container.compact .auth-input-group {
+    margin-bottom: 1rem;
+}
+
+.auth-label {
+    display: block;
+    color: rgba(232, 255, 244, 0.78);
+    font-size: 0.95rem;
+    margin-bottom: 0.45rem;
+    font-weight: 500;
+}
+
+.auth-input {
+    width: 100%;
+    padding: 0.95rem 1.15rem;
+    background: rgba(3, 12, 9, 0.98);
+    border: 1.4px solid rgba(26, 255, 140, 0.22);
+    border-radius: 11px;
+    color: #f5fff9;
+    font-size: 0.98rem;
+    transition: all 0.25s ease;
+    box-sizing: border-box;
+    box-shadow:
+        0 0 0 rgba(26, 255, 140, 0),
+        inset 0 0 0 rgba(0, 0, 0, 0.7);
+}
+
+.auth-input:focus {
+    outline: none;
+    border-color: rgba(26, 255, 140, 0.9);
+    box-shadow:
+        0 0 16px rgba(26, 255, 140, 0.65),
+        0 0 40px rgba(26, 255, 140, 0.38);
+    background: radial-gradient(circle at 50% 0%, rgba(26, 255, 140, 0.16), rgba(3, 12, 9, 0.98));
+}
+
+.auth-input::placeholder {
+    color: rgba(184, 230, 208, 0.55);
+    opacity: 1;
+}
+
+.auth-toggle-password {
+    position: absolute;
+    right: 1rem;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-light);
+    cursor: pointer;
+    transition: color 0.3s ease;
+}
+
+.auth-toggle-password:hover {
+    color: var(--primary-green);
+}
+
+.auth-options {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: 0.9rem;
+}
+
+.auth-checkbox {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    color: #b8e6d0;
+    cursor: pointer;
+    font-size: 0.9rem;
+}
+
+.auth-checkbox input[type="checkbox"] {
+    width: 20px;
+    height: 20px;
+    cursor: pointer;
+    appearance: none;
+    -webkit-appearance: none;
+    border: 2px solid #00ff88;
+    border-radius: 4px;
+    background: transparent;
+    position: relative;
+    transition: all 0.3s ease;
+}
+
+.auth-checkbox input[type="checkbox"]:checked {
+    background: #00ff88;
+    border-color: #00ff88;
+}
+
+.auth-checkbox input[type="checkbox"]:checked::after {
+    content: '✓';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    color: #051a0d;
+    font-size: 14px;
+    font-weight: bold;
+}
+
+.auth-checkbox input[type="checkbox"]:hover {
+    box-shadow: 0 0 10px rgba(0, 255, 136, 0.3);
+}
+
+.auth-link {
+    color: rgba(195, 255, 225, 0.9);
+    text-decoration: none;
+    transition: all 0.25s ease;
+    font-size: 0.9rem;
+}
+
+.auth-link:hover {
+    color: #1aff8c;
+    text-decoration: underline;
+    text-shadow: 0 0 8px rgba(26, 255, 140, 0.8);
+}
+
+.auth-button {
+    width: 100%;
+    padding: 1rem 1.2rem;
+    background: radial-gradient(circle at 50% 0%, #1aff8c 0%, #0fd36a 55%, #067545 100%);
+    color: #020604;
+    border: none;
+    border-radius: 999px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    margin-top: 0.5rem;
+    box-shadow: 
+        0 4px 15px rgba(0, 255, 136, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+}
+
+.auth-container.compact .auth-button {
+    padding: 0.9rem;
+    margin-top: 0.5rem;
+}
+
+.auth-button:hover {
+    transform: translateY(-2px);
+    box-shadow: 
+        0 6px 20px rgba(0, 255, 136, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    background: linear-gradient(180deg, #00ff99 0%, #3d9669 100%);
+}
+
+.auth-button:active {
+    transform: translateY(0);
+    box-shadow: 
+        0 2px 10px rgba(0, 255, 136, 0.3),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2);
+}
+
+.auth-footer {
+    text-align: center;
+    margin-top: 2rem;
+    color: #b8e6d0;
+    font-size: 0.9rem;
+}
+
+.auth-footer p {
+    margin: 0;
+}
+
+.auth-footer .auth-link {
+    color: #00ff88;
+    font-weight: 500;
+}
+
+/* ===== Animations ===== */
+@keyframes pulse {
+    0%, 100% { 
+        transform: scale(1); 
+        box-shadow: 
+            0 0 20px rgba(0, 255, 136, 0.5),
+            0 0 40px rgba(0, 255, 136, 0.3),
+            0 0 60px rgba(0, 255, 136, 0.2);
+    }
+    50% { 
+        transform: scale(1.05); 
+        box-shadow: 
+            0 0 30px rgba(0, 255, 136, 0.7),
+            0 0 50px rgba(0, 255, 136, 0.5),
+            0 0 70px rgba(0, 255, 136, 0.3);
+    }
+}
+
+@keyframes ripple {
+    0% { 
+        transform: scale(0.8); 
+        opacity: 0.8; 
+    }
+    100% { 
+        transform: scale(1.2); 
+        opacity: 0; 
+    }
+}
+
+@keyframes float {
+    0%, 100% { 
+        transform: translateY(0px); 
+    }
+    50% { 
+        transform: translateY(-10px); 
+    }
+}
+
+/* ===== Responsive Design ===== */
+@media (max-width: 768px) {
+    .auth-container {
+        flex-direction: column;
+        gap: 2rem;
+    }
+    
+    .auth-logo-large {
+        display: none;
+    }
+    
+    .auth-card {
+        padding: 2rem;
+    }
+    
+    .auth-title {
+        font-size: 1.5rem;
+    }
+    
+    .auth-subtitle {
+        font-size: 1.2rem;
+    }
+}
+
+@media (max-width: 480px) {
+    .auth-body {
+        padding: 1rem;
+    }
+    
+    .auth-card {
+        padding: 1.5rem;
+    }
+    
+    .auth-options {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 1rem;
+    }
+}
+

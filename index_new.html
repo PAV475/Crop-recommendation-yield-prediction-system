@@ -1,0 +1,989 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCrop - AI-Powered Agriculture</title>
+    <link rel="stylesheet" href="styles_new.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar">
+        <div class="nav-container">
+            <div class="nav-logo">
+                <div class="logo-icon">
+                    <i class="fas fa-seedling"></i>
+                </div>
+                <span class="logo-text">SmartCrop</span>
+            </div>
+            <ul class="nav-menu">
+                <li><a href="#" class="nav-link active" data-page="dashboard"><i class="fas fa-home"></i> Dashboard</a></li>
+                <li><a href="#" class="nav-link" data-page="crop-recommendation"><i class="fas fa-leaf"></i> Crop Recommendation</a></li>
+                <li><a href="#" class="nav-link" data-page="yield-prediction"><i class="fas fa-chart-line"></i> Yield Prediction</a></li>
+                <li><a href="#" class="nav-link" data-page="market-price"><i class="fas fa-dollar-sign"></i> Market Price</a></li>
+                <li><a href="#" class="nav-link" data-page="about"><i class="fas fa-info-circle"></i> About</a></li>
+                <li><a href="#" class="nav-link" data-page="contact"><i class="fas fa-envelope"></i> Contact</a></li>
+            </ul>
+            <div class="nav-user">
+                <button class="user-menu" onclick="toggleUserMenu(event)">
+                    <div class="user-avatar">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="user-info">
+                        <span class="user-name">Pavitra</span>
+                        <i class="fas fa-chevron-down user-menu-caret"></i>
+                    </div>
+                </button>
+                <div id="userDropdown" class="user-dropdown">
+                    <button class="user-dropdown-item" onclick="viewProfile(event)">
+                        <i class="fas fa-id-badge"></i>
+                        <span>View Profile</span>
+                    </button>
+                    <button class="user-dropdown-item" onclick="openProfileModal(event)">
+                        <i class="fas fa-user-edit"></i>
+                        <span>Edit Profile</span>
+                    </button>
+                    <button class="user-dropdown-item" onclick="openChangePassword(event)">
+                        <i class="fas fa-key"></i>
+                        <span>Change Password</span>
+                    </button>
+                    <button class="user-dropdown-item user-dropdown-separator" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i>
+                        <span>Logout</span>
+                    </button>
+                </div>
+            </div>
+            <div class="hamburger">
+                <span></span>
+                <span></span>
+                <span></span>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page">
+            <div class="page-header">
+                <h1>Welcome, Pavitra</h1>
+                <p>Optimizing your agriculture with AI</p>
+            </div>
+            
+            <div class="dashboard-grid">
+                <!-- Recommended Crop Card -->
+                <div class="dashboard-card recommended-crop-card">
+                    <h3>RECOMMENDED CROP</h3>
+                    <div class="crop-image-container">
+                        <div class="crop-image-placeholder">
+                            <i class="fas fa-seedling"></i>
+                        </div>
+                    </div>
+                    <div class="crop-details">
+                        <div class="crop-name" id="dashboardRecommendedCrop">Wheat</div>
+                        <div class="crop-info-row">
+                            <span class="crop-info-item"><i class="fas fa-seedling"></i> Loamy</span>
+                            <span class="crop-info-item"><i class="fas fa-cloud-sun"></i> Moderate</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Current Weather Card -->
+                <div class="dashboard-card weather-card">
+                    <h3>CURRENT WEATHER</h3>
+                    <div class="weather-main">
+                        <div class="weather-temp-large" id="dashboardWeatherTemp">30°C</div>
+                        <div class="weather-icon-large">
+                            <i class="fas fa-sun"></i>
+                        </div>
+                    </div>
+                    <div class="weather-details">
+                        <div class="weather-detail-item">
+                            <i class="fas fa-tint"></i>
+                            <span class="weather-label">Humidity</span>
+                            <span class="weather-value" id="dashboardHumidity">51%</span>
+                        </div>
+                        <div class="weather-detail-item">
+                            <i class="fas fa-cloud-rain"></i>
+                            <span class="weather-label">Rainfall</span>
+                            <span class="weather-value" id="dashboardRainfall">-- mm</span>
+                        </div>
+                    </div>
+                    <div class="weather-location" id="dashboardWeatherLocation">Bangalore Urban</div>
+                </div>
+
+                <!-- Expected Yield Card -->
+                <div class="dashboard-card yield-card">
+                    <h3>EXPECTED YIELD</h3>
+                    <div class="yield-main">
+                        <div class="yield-value-large" id="dashboardYield">24 q/ha</div>
+                        <div class="yield-crop-label" id="dashboardYieldCrop">Wheat</div>
+                    </div>
+                    <div class="yield-chart-container">
+                        <canvas id="yieldChart"></canvas>
+                    </div>
+                </div>
+
+                <!-- Soil Conditions Card -->
+                <div class="dashboard-card soil-card">
+                    <h3>SOIL CONDITIONS</h3>
+                    <div class="soil-header-icon">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <div class="soil-npk-grid">
+                        <div class="soil-npk-item">
+                            <span class="soil-npk-label">N</span>
+                            <span class="soil-npk-value" id="dashboardN">0.5</span>
+                        </div>
+                        <div class="soil-npk-item">
+                            <span class="soil-npk-label">P</span>
+                            <span class="soil-npk-value" id="dashboardP">44%</span>
+                        </div>
+                        <div class="soil-npk-item">
+                            <span class="soil-npk-label">K</span>
+                            <span class="soil-npk-value" id="dashboardK">44%</span>
+                        </div>
+                    </div>
+                    <div class="soil-other-params">
+                        <div class="soil-param-item">
+                            <span class="soil-param-label">SOIL pH</span>
+                            <span class="soil-param-value" id="dashboardPH">6.5</span>
+                        </div>
+                        <div class="soil-param-item">
+                            <span class="soil-param-label">Moisture</span>
+                            <span class="soil-param-value" id="dashboardMoisture">44%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Market Price Card -->
+                <div class="dashboard-card market-card">
+                    <h3>MARKET PRICE</h3>
+                    <div class="market-price-display" id="dashboardMarketPrice">
+                        <div class="market-crop-name">
+                            <i class="fas fa-seedling"></i>
+                            <span id="marketCropName">Wheat</span>
+                        </div>
+                        <div class="market-price-value">
+                            <span class="currency">₹</span>
+                            <span class="price-amount" id="marketPriceAmount">2400</span>
+                            <span class="price-unit">/CHI</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- AI Assistant Card -->
+                <div class="dashboard-card ai-assistant-card">
+                    <h3>AI ASSISTANT</h3>
+                    <div class="ai-assistant-image">
+                        <div class="ai-image-placeholder">
+                            <i class="fas fa-robot"></i>
+                        </div>
+                    </div>
+                    <div class="ai-assistant-text">
+                        <p>Your AI-powered farming assistant</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- About Section -->
+        <div id="about" class="page">
+            <div class="page-header">
+                <h1>About SmartCrop</h1>
+                <p>Revolutionizing Agriculture with AI</p>
+            </div>
+            
+            <div class="about-container">
+                <div class="about-card">
+                    <div class="about-icon">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <h2>Our Mission</h2>
+                    <p>SmartCrop is an AI-powered agricultural platform designed to help farmers make data-driven decisions. We combine real-time weather data, market prices, and machine learning to provide accurate crop recommendations and yield predictions.</p>
+                    
+                    <div class="about-features">
+                        <div class="about-feature-item">
+                            <i class="fas fa-brain"></i>
+                            <h3>AI-Powered</h3>
+                            <p>Advanced machine learning models for accurate predictions</p>
+                        </div>
+                        <div class="about-feature-item">
+                            <i class="fas fa-cloud-sun"></i>
+                            <h3>Real-Time Data</h3>
+                            <p>Live weather and market price integration</p>
+                        </div>
+                        <div class="about-feature-item">
+                            <i class="fas fa-chart-line"></i>
+                            <h3>Profitability Analysis</h3>
+                            <p>Calculate potential revenue and profitability</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Contact Section -->
+        <div id="contact" class="page">
+            <div class="page-header">
+                <h1>Contact Us</h1>
+                <p>We'd love to hear from you. Send us a message and we'll respond as soon as possible.</p>
+            </div>
+            
+            <div class="contact-main-container">
+                <!-- Left Side - Contact Information -->
+                <div class="contact-info-section">
+                    <div class="contact-info-card">
+                        <h2><i class="fas fa-info-circle"></i> Get In Touch</h2>
+                        <p class="contact-subtitle">Reach out to us through any of these channels</p>
+                        
+                        <div class="contact-details-list">
+                            <div class="contact-detail-item">
+                                <div class="contact-detail-icon">
+                                    <i class="fas fa-phone-alt"></i>
+                                </div>
+                                <div class="contact-detail-content">
+                                    <h3>Phone</h3>
+                                    <p>+91 80 1234 5678</p>
+                                    <p>+91 98765 43210</p>
+                                    <span class="contact-label">Available: Mon-Sat, 9AM-6PM</span>
+                                </div>
+                            </div>
+                            
+                            <div class="contact-detail-item">
+                                <div class="contact-detail-icon">
+                                    <i class="fas fa-envelope"></i>
+                                </div>
+                                <div class="contact-detail-content">
+                                    <h3>Email</h3>
+                                    <p>support@smartcrop.in</p>
+                                    <p>info@smartcrop.in</p>
+                                    <span class="contact-label">We respond within 24 hours</span>
+                                </div>
+                            </div>
+                            
+                            <div class="contact-detail-item">
+                                <div class="contact-detail-icon">
+                                    <i class="fas fa-map-marker-alt"></i>
+                                </div>
+                                <div class="contact-detail-content">
+                                    <h3>Office Address</h3>
+                                    <p>SmartCrop Technologies</p>
+                                    <p>123 Innovation Park, IT Hub</p>
+                                    <p>Bangalore, Karnataka 560001</p>
+                                    <span class="contact-label">India</span>
+                                </div>
+                            </div>
+                            
+                            <div class="contact-detail-item">
+                                <div class="contact-detail-icon">
+                                    <i class="fas fa-clock"></i>
+                                </div>
+                                <div class="contact-detail-content">
+                                    <h3>Business Hours</h3>
+                                    <p>Monday - Friday: 9:00 AM - 6:00 PM</p>
+                                    <p>Saturday: 10:00 AM - 4:00 PM</p>
+                                    <p>Sunday: Closed</p>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="social-links">
+                            <h3>Follow Us</h3>
+                            <div class="social-icons">
+                                <a href="#" class="social-icon" title="Facebook">
+                                    <i class="fab fa-facebook-f"></i>
+                                </a>
+                                <a href="#" class="social-icon" title="Twitter">
+                                    <i class="fab fa-twitter"></i>
+                                </a>
+                                <a href="#" class="social-icon" title="LinkedIn">
+                                    <i class="fab fa-linkedin-in"></i>
+                                </a>
+                                <a href="#" class="social-icon" title="Instagram">
+                                    <i class="fab fa-instagram"></i>
+                                </a>
+                                <a href="#" class="social-icon" title="YouTube">
+                                    <i class="fab fa-youtube"></i>
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Right Side - Contact Form -->
+                <div class="contact-form-section">
+                    <div class="contact-form-card">
+                        <h2><i class="fas fa-paper-plane"></i> Send Us a Message</h2>
+                        <p class="form-subtitle">Fill out the form below and we'll get back to you</p>
+                        
+                        <form id="contactForm" class="contact-form">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="contactName"><i class="fas fa-user"></i> Full Name</label>
+                                    <input type="text" id="contactName" name="name" class="form-input" placeholder="Enter your name" required>
+                                </div>
+                                
+                                <div class="form-group">
+                                    <label for="contactEmail"><i class="fas fa-envelope"></i> Email Address</label>
+                                    <input type="email" id="contactEmail" name="email" class="form-input" placeholder="your.email@example.com" required>
+                                </div>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="contactSubject"><i class="fas fa-tag"></i> Subject</label>
+                                <input type="text" id="contactSubject" name="subject" class="form-input" placeholder="What is this regarding?" required>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="contactMessage"><i class="fas fa-comment-alt"></i> Message</label>
+                                <textarea id="contactMessage" name="message" class="form-input" rows="6" placeholder="Tell us how we can help you..." required></textarea>
+                            </div>
+                            
+                            <div class="form-group">
+                                <label for="contactPriority"><i class="fas fa-flag"></i> Priority</label>
+                                <select id="contactPriority" name="priority" class="form-input">
+                                    <option value="low">Low - General Inquiry</option>
+                                    <option value="medium" selected>Medium - Standard Request</option>
+                                    <option value="high">High - Urgent Matter</option>
+                                </select>
+                            </div>
+                            
+                            <button type="submit" class="contact-submit-btn">
+                                <i class="fas fa-paper-plane"></i> Send Message
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Crop Recommendation Page -->
+        <div id="crop-recommendation" class="page">
+            <div class="page-header">
+                <h1>Crop Recommendation</h1>
+                <p>Get AI-powered crop recommendations based on your soil and weather conditions</p>
+            </div>
+
+            <div class="content-grid">
+                <!-- Input Form -->
+                <div class="form-card">
+                    <h3>Input Parameters</h3>
+                    <form id="cropRecommendationForm">
+                        <div class="form-group">
+                            <label><i class="fas fa-map-marker-alt"></i> District</label>
+                            <select id="district" class="form-input" required>
+                                <option value="">Select District</option>
+                                <option value="Bangalore Urban">Bangalore Urban</option>
+                                <option value="Bangalore Rural">Bangalore Rural</option>
+                                <option value="Mysuru">Mysuru</option>
+                                <option value="Tumakuru">Tumakuru</option>
+                                <option value="Mandya">Mandya</option>
+                                <option value="Hassan">Hassan</option>
+                                <option value="Shivamogga">Shivamogga</option>
+                                <option value="Davanagere">Davanagere</option>
+                                <option value="Ballari">Ballari</option>
+                                <option value="Kolar">Kolar</option>
+                                <option value="Chitradurga">Chitradurga</option>
+                                <option value="Raichur">Raichur</option>
+                                <option value="Bidar">Bidar</option>
+                                <option value="Belagavi">Belagavi</option>
+                                <option value="Vijayapura">Vijayapura</option>
+                                <option value="Bagalkot">Bagalkot</option>
+                                <option value="Dharwad">Dharwad</option>
+                                <option value="Gadag">Gadag</option>
+                                <option value="Haveri">Haveri</option>
+                                <option value="Koppal">Koppal</option>
+                                <option value="Udupi">Udupi</option>
+                                <option value="Dakshina Kannada">Dakshina Kannada</option>
+                                <option value="Uttara Kannada">Uttara Kannada</option>
+                                <option value="Chamarajanagar">Chamarajanagar</option>
+                                <option value="Chikkaballapur">Chikkaballapur</option>
+                                <option value="Chikkamagaluru">Chikkamagaluru</option>
+                                <option value="Kodagu">Kodagu</option>
+                                <option value="Kalaburagi">Kalaburagi</option>
+                                <option value="Yadgir">Yadgir</option>
+                                <option value="Ramanagara">Ramanagara</option>
+                                <option value="Vijayanagara">Vijayanagara</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-vial"></i> pH Value</label>
+                            <input type="number" id="ph" class="form-input" min="0" max="14" step="0.1" placeholder="6.5" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-atom"></i> Nitrogen (N)</label>
+                                <input type="number" id="nitrogen" class="form-input" min="0" placeholder="50" required>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-atom"></i> Phosphorus (P)</label>
+                                <input type="number" id="phosphorus" class="form-input" min="0" placeholder="40" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-atom"></i> Potassium (K)</label>
+                            <input type="number" id="potassium" class="form-input" min="0" placeholder="30" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-leaf"></i> Organic Carbon (%)</label>
+                            <input type="number" id="organicCarbon" class="form-input" min="0" max="10" step="0.1" placeholder="0.5" required>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label><i class="fas fa-thermometer-half"></i> Temperature (°C)</label>
+                                <input type="number" id="temperature" class="form-input" min="0" placeholder="25" required>
+                            </div>
+                            <div class="form-group">
+                                <label><i class="fas fa-tint"></i> Humidity (%)</label>
+                                <input type="number" id="humidity" class="form-input" min="0" max="100" placeholder="60" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-cloud-rain"></i> Rainfall (mm)</label>
+                            <input type="number" id="rainfall" class="form-input" min="0" placeholder="800" required>
+                        </div>
+
+                        <!-- Real-time Weather Display -->
+                        <div id="weatherDisplay" class="weather-info" style="display: none;">
+                            <i class="fas fa-cloud-sun"></i>
+                            <div id="weatherInfo"></div>
+                        </div>
+
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-search"></i> Get Recommendation
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Results Card -->
+                <div class="result-card">
+                    <div class="result-header">
+                        <h3>AI PREDICTION</h3>
+                    </div>
+                    <div class="result-content" id="cropResultContent">
+                        <div class="result-placeholder">
+                            <div class="result-icon-large">
+                                <i class="fas fa-seedling"></i>
+                            </div>
+                            <p>Fill the form and click "Get Recommendation" to see AI prediction</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Yield Prediction Page -->
+        <div id="yield-prediction" class="page">
+            <div class="page-header">
+                <h1>Yield Prediction</h1>
+            </div>
+
+            <div class="yield-prediction-container">
+                <!-- Left Panel - Input Form -->
+                <div class="yield-input-panel">
+                    <form id="yieldPredictionForm" class="yield-form">
+                        <div class="form-group">
+                            <label>Nitrogen (N)</label>
+                            <input type="number" id="yieldN" class="form-input" min="0" value="90" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Phosphorus (P)</label>
+                            <input type="number" id="yieldP" class="form-input" min="0" value="42" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Potassium (K)</label>
+                            <input type="number" id="yieldK" class="form-input" min="0" placeholder="30" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>pH Value</label>
+                            <input type="number" id="yieldPh" class="form-input" min="0" max="14" step="0.1" placeholder="6.5" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Organic Carbon (%)</label>
+                            <input type="number" id="yieldOrganicCarbon" class="form-input" min="0" max="10" step="0.1" placeholder="0.5" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Temperature (°C)</label>
+                            <input type="number" id="yieldTemperature" class="form-input" min="0" placeholder="25" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Humidity (%)</label>
+                            <input type="number" id="yieldHumidity" class="form-input" min="0" max="100" placeholder="60" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Rainfall (mm)</label>
+                            <input type="number" id="yieldRainfall" class="form-input" min="0" placeholder="800" required>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Crop Type</label>
+                            <select id="yieldCrop" class="form-input" required>
+                                <option value="">Select Crop</option>
+                                <option value="Paddy">Paddy</option>
+                                <option value="Maize">Maize</option>
+                                <option value="Sugarcane">Sugarcane</option>
+                                <option value="Groundnut">Groundnut</option>
+                                <option value="Soybean">Soybean</option>
+                                <option value="Ragi">Ragi</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-map-marker-alt"></i> District</label>
+                            <select id="yieldDistrict" class="form-input" required>
+                                <option value="">Select District</option>
+                                <option value="Bangalore Urban">Bangalore Urban</option>
+                                <option value="Bangalore Rural">Bangalore Rural</option>
+                                <option value="Mysuru">Mysuru</option>
+                                <option value="Tumakuru">Tumakuru</option>
+                                <option value="Mandya">Mandya</option>
+                                <option value="Hassan">Hassan</option>
+                                <option value="Shivamogga">Shivamogga</option>
+                                <option value="Davanagere">Davanagere</option>
+                                <option value="Ballari">Ballari</option>
+                                <option value="Kolar">Kolar</option>
+                                <option value="Chitradurga">Chitradurga</option>
+                                <option value="Raichur">Raichur</option>
+                                <option value="Bidar">Bidar</option>
+                                <option value="Belagavi">Belagavi</option>
+                                <option value="Vijayapura">Vijayapura</option>
+                                <option value="Bagalkot">Bagalkot</option>
+                                <option value="Dharwad">Dharwad</option>
+                                <option value="Gadag">Gadag</option>
+                                <option value="Haveri">Haveri</option>
+                                <option value="Koppal">Koppal</option>
+                                <option value="Udupi">Udupi</option>
+                                <option value="Dakshina Kannada">Dakshina Kannada</option>
+                                <option value="Uttara Kannada">Uttara Kannada</option>
+                                <option value="Chamarajanagar">Chamarajanagar</option>
+                                <option value="Chikkaballapur">Chikkaballapur</option>
+                                <option value="Chikkamagaluru">Chikkamagaluru</option>
+                                <option value="Kodagu">Kodagu</option>
+                                <option value="Kalaburagi">Kalaburagi</option>
+                                <option value="Yadgir">Yadgir</option>
+                                <option value="Ramanagara">Ramanagara</option>
+                                <option value="Vijayanagara">Vijayanagara</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="yield-submit-btn">
+                            Submit
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Right Panel - AI Prediction -->
+                <div class="yield-result-panel">
+                    <div class="yield-result-header">
+                        <h3>AI PREDICTION</h3>
+                    </div>
+                    <div class="yield-result-content" id="yieldResultContent">
+                        <div class="yield-placeholder">
+                            <div class="yield-graphic">
+                                <div class="crop-field-graphic">
+                                    <div class="crop-row">
+                                        <i class="fas fa-seedling"></i>
+                                        <i class="fas fa-seedling"></i>
+                                        <i class="fas fa-seedling"></i>
+                                        <i class="fas fa-seedling"></i>
+                                    </div>
+                                    <div class="crop-row">
+                                        <i class="fas fa-seedling"></i>
+                                        <i class="fas fa-seedling"></i>
+                                        <i class="fas fa-seedling"></i>
+                                        <i class="fas fa-seedling"></i>
+                                    </div>
+                                    <div class="crop-row">
+                                        <i class="fas fa-seedling"></i>
+                                        <i class="fas fa-seedling"></i>
+                                        <i class="fas fa-seedling"></i>
+                                        <i class="fas fa-seedling"></i>
+                                    </div>
+                                </div>
+                                <div class="graphic-frame"></div>
+                            </div>
+                            <div class="yield-label-text">Predicted yield</div>
+                            <div class="yield-value-display">--</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Market Price Page -->
+        <div id="market-price" class="page">
+            <div class="page-header">
+                <h1>Market Price</h1>
+                <p>Get real-time market prices for crops by district and crop type</p>
+            </div>
+
+            <div class="content-grid">
+                <!-- Input Form -->
+                <div class="form-card">
+                    <h3>Input Parameters</h3>
+                    <form id="marketPriceForm">
+                        <div class="form-group">
+                            <label><i class="fas fa-map-marker-alt"></i> District</label>
+                            <select id="marketDistrict" class="form-input" required>
+                                <option value="">Select District</option>
+                                <option value="Bangalore Urban">Bangalore Urban</option>
+                                <option value="Bangalore Rural">Bangalore Rural</option>
+                                <option value="Mysuru">Mysuru</option>
+                                <option value="Tumakuru">Tumakuru</option>
+                                <option value="Mandya">Mandya</option>
+                                <option value="Hassan">Hassan</option>
+                                <option value="Shivamogga">Shivamogga</option>
+                                <option value="Davanagere">Davanagere</option>
+                                <option value="Ballari">Ballari</option>
+                                <option value="Kolar">Kolar</option>
+                                <option value="Chitradurga">Chitradurga</option>
+                                <option value="Raichur">Raichur</option>
+                                <option value="Bidar">Bidar</option>
+                                <option value="Belagavi">Belagavi</option>
+                                <option value="Vijayapura">Vijayapura</option>
+                                <option value="Bagalkot">Bagalkot</option>
+                                <option value="Dharwad">Dharwad</option>
+                                <option value="Gadag">Gadag</option>
+                                <option value="Haveri">Haveri</option>
+                                <option value="Koppal">Koppal</option>
+                                <option value="Udupi">Udupi</option>
+                                <option value="Dakshina Kannada">Dakshina Kannada</option>
+                                <option value="Uttara Kannada">Uttara Kannada</option>
+                                <option value="Chamarajanagar">Chamarajanagar</option>
+                                <option value="Chikkaballapur">Chikkaballapur</option>
+                                <option value="Chikkamagaluru">Chikkamagaluru</option>
+                                <option value="Kodagu">Kodagu</option>
+                                <option value="Kalaburagi">Kalaburagi</option>
+                                <option value="Yadgir">Yadgir</option>
+                                <option value="Ramanagara">Ramanagara</option>
+                                <option value="Vijayanagara">Vijayanagara</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label><i class="fas fa-seedling"></i> Crop</label>
+                            <select id="marketCrop" class="form-input" required>
+                                <option value="">Select Crop</option>
+                                <option value="Paddy">Paddy</option>
+                                <option value="Rice">Rice</option>
+                                <option value="Wheat">Wheat</option>
+                                <option value="Maize">Maize</option>
+                                <option value="Cotton">Cotton</option>
+                                <option value="Sugarcane">Sugarcane</option>
+                                <option value="Groundnut">Groundnut</option>
+                                <option value="Ragi">Ragi</option>
+                                <option value="Soybean">Soybean</option>
+                                <option value="Jowar">Jowar</option>
+                                <option value="Bajra">Bajra</option>
+                            </select>
+                        </div>
+
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-search"></i> Get Market Price
+                        </button>
+                    </form>
+                </div>
+
+                <!-- Results Card -->
+                <div class="result-card">
+                    <div class="result-header">
+                        <h3>MARKET PRICE</h3>
+                    </div>
+                    <div class="result-content" id="marketPriceResult">
+                        <div class="result-placeholder">
+                            <div class="result-icon-large">
+                                <i class="fas fa-rupee-sign"></i>
+                            </div>
+                            <p>Select district and crop, then click "Get Market Price" to see current prices</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- About Page -->
+        <div id="about" class="page">
+            <div class="page-header">
+                <h1>About SmartCrop</h1>
+                <p>Empowering farmers with AI-driven agricultural intelligence</p>
+            </div>
+
+            <div class="about-container">
+                <div class="about-card">
+                    <div class="about-icon">
+                        <i class="fas fa-seedling"></i>
+                    </div>
+                    <h2>Our Mission</h2>
+                    <p>SmartCrop is an AI-powered agricultural platform designed to help farmers in Karnataka make informed decisions about crop selection, yield prediction, and market pricing. We combine machine learning, real-time weather data, and market intelligence to optimize agricultural productivity and profitability.</p>
+                </div>
+
+                <div class="about-card">
+                    <div class="about-icon">
+                        <i class="fas fa-brain"></i>
+                    </div>
+                    <h2>AI Technology</h2>
+                    <p>Our platform uses advanced machine learning models including Random Forest Classifiers for crop recommendation and Random Forest Regressors for yield prediction. These models are trained on extensive agricultural datasets from Karnataka, ensuring accurate and region-specific recommendations.</p>
+                </div>
+
+                <div class="about-card">
+                    <div class="about-icon">
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+                    <h2>Key Features</h2>
+                    <ul style="text-align: left; margin: 1rem 0;">
+                        <li>🌾 <strong>Crop Recommendation:</strong> Get AI-powered crop suggestions based on soil and weather conditions</li>
+                        <li>📊 <strong>Yield Prediction:</strong> Predict crop yields with high accuracy</li>
+                        <li>💰 <strong>Market Prices:</strong> Real-time market price updates in Indian Rupees</li>
+                        <li>🌤️ <strong>Weather Integration:</strong> Live weather data for better planning</li>
+                        <li>📈 <strong>Profitability Analysis:</strong> Calculate potential revenue and profitability</li>
+                    </ul>
+                </div>
+
+                <div class="about-card">
+                    <div class="about-icon">
+                        <i class="fas fa-users"></i>
+                    </div>
+                    <h2>For Farmers</h2>
+                    <p>SmartCrop is built for farmers who want to maximize their agricultural output and profits. Whether you're planning your next crop season or analyzing market trends, our platform provides the insights you need to make data-driven decisions.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Contact Page -->
+        <div id="contact" class="page">
+            <div class="page-header">
+                <h1>Contact Us</h1>
+                <p>Get in touch with our team</p>
+            </div>
+
+            <div class="contact-container">
+                <div class="contact-info-card">
+                    <h2><i class="fas fa-envelope"></i> Contact Information</h2>
+                    <div class="contact-details">
+                        <div class="contact-item">
+                            <i class="fas fa-envelope"></i>
+                            <div>
+                                <strong>Email</strong>
+                                <p>support@smartcrop.in</p>
+                                <p>info@smartcrop.in</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-phone"></i>
+                            <div>
+                                <strong>Phone</strong>
+                                <p>+91 80 1234 5678</p>
+                                <p>+91 98765 43210</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-map-marker-alt"></i>
+                            <div>
+                                <strong>Address</strong>
+                                <p>SmartCrop Technologies</p>
+                                <p>Bangalore, Karnataka, India</p>
+                                <p>PIN: 560001</p>
+                            </div>
+                        </div>
+                        <div class="contact-item">
+                            <i class="fas fa-clock"></i>
+                            <div>
+                                <strong>Business Hours</strong>
+                                <p>Monday - Friday: 9:00 AM - 6:00 PM</p>
+                                <p>Saturday: 10:00 AM - 4:00 PM</p>
+                                <p>Sunday: Closed</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="contact-form-card">
+                    <h2><i class="fas fa-comment-dots"></i> Send Feedback</h2>
+                    <form id="feedbackForm" class="contact-form">
+                        <div class="form-group">
+                            <label for="feedbackName">Your Name</label>
+                            <input type="text" id="feedbackName" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="feedbackEmail">Email</label>
+                            <input type="email" id="feedbackEmail" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="feedbackSubject">Subject</label>
+                            <input type="text" id="feedbackSubject" class="form-input" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="feedbackMessage">Message / Feedback</label>
+                            <textarea id="feedbackMessage" class="form-input" rows="5" required></textarea>
+                        </div>
+                        <div class="form-group">
+                            <label for="feedbackRating">Rating</label>
+                            <select id="feedbackRating" class="form-input" required>
+                                <option value="">Select Rating</option>
+                                <option value="5">⭐⭐⭐⭐⭐ Excellent</option>
+                                <option value="4">⭐⭐⭐⭐ Very Good</option>
+                                <option value="3">⭐⭐⭐ Good</option>
+                                <option value="2">⭐⭐ Fair</option>
+                                <option value="1">⭐ Poor</option>
+                            </select>
+                        </div>
+                        <button type="submit" class="submit-btn">
+                            <i class="fas fa-paper-plane"></i> Send Feedback
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- AI Chatbot Modal -->
+    <div id="aiChatModal" class="chat-modal">
+        <div class="chat-header">
+            <h3><i class="fas fa-robot"></i> AI Assistant</h3>
+            <button class="close-chat" onclick="closeAIChat()">
+                <i class="fas fa-times"></i>
+            </button>
+        </div>
+        <div class="chat-messages" id="chatMessages">
+            <div class="chat-message bot-message">
+                <div class="message-avatar">
+                    <i class="fas fa-robot"></i>
+                </div>
+                <div class="message-content">
+                    <p>Hello! I'm your AI farming assistant. How can I help you today?</p>
+                </div>
+            </div>
+        </div>
+        <div class="chat-input-container">
+            <input type="text" id="chatInput" class="chat-input" placeholder="Type your message...">
+            <button class="chat-send-btn" onclick="sendChatMessage()">
+                <i class="fas fa-paper-plane"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading Overlay -->
+    <div id="loadingOverlay" class="loading-overlay">
+        <div class="loading-spinner">
+            <i class="fas fa-spinner fa-spin"></i>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <!-- Floating Chatbot Bubble -->
+    <div class="chatbot-bubble" onclick="openAIChat()" title="How can I assist you, farmer?">
+        <i class="fas fa-robot"></i>
+    </div>
+
+    <!-- Profile Edit Modal -->
+    <div id="profileModal" class="profile-modal" aria-hidden="true">
+        <div class="profile-modal-backdrop" onclick="closeProfileModal()"></div>
+        <div class="profile-modal-content" role="dialog" aria-modal="true" aria-labelledby="profileModalTitle">
+            <div class="profile-modal-header">
+                <h2 id="profileModalTitle">Edit Profile</h2>
+                <button class="profile-modal-close" onclick="closeProfileModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="profileForm" class="profile-form">
+                <div class="profile-photo-section">
+                    <div class="profile-photo-preview" id="profilePhotoPreview">
+                        <i class="fas fa-user"></i>
+                    </div>
+                    <div class="profile-photo-actions">
+                        <label class="profile-photo-upload">
+                            <i class="fas fa-camera"></i>
+                            <span>Change photo</span>
+                            <input type="file" id="profilePhotoInput" accept="image/*" hidden>
+                        </label>
+                        <small>PNG, JPG up to 2MB</small>
+                    </div>
+                </div>
+
+                <div class="profile-form-grid">
+                    <div class="form-group">
+                        <label for="profileName">Full Name</label>
+                        <input type="text" id="profileName" class="form-input" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profileEmail">Email Address</label>
+                        <input type="email" id="profileEmail" class="form-input" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profilePhone">Phone Number (optional)</label>
+                        <input type="tel" id="profilePhone" class="form-input" placeholder="+91 98765 43210">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="profileLocation">Location / District</label>
+                        <input type="text" id="profileLocation" class="form-input" placeholder="Bangalore Urban">
+                    </div>
+                </div>
+
+                <div class="profile-modal-actions">
+                    <button type="button" class="profile-btn-secondary" onclick="closeProfileModal()">Cancel</button>
+                    <button type="submit" class="profile-btn-primary">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="profileToastContainer" class="profile-toast-container"></div>
+
+    <!-- Change Password Modal -->
+    <div id="changePasswordModal" class="profile-modal" aria-hidden="true">
+        <div class="profile-modal-backdrop" onclick="closeChangePasswordModal()"></div>
+        <div class="profile-modal-content" role="dialog" aria-modal="true" aria-labelledby="changePasswordModalTitle">
+            <div class="profile-modal-header">
+                <h2 id="changePasswordModalTitle">Change Password</h2>
+                <button class="profile-modal-close" onclick="closeChangePasswordModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="changePasswordForm" class="profile-form">
+                <div class="profile-form-grid">
+                    <div class="form-group">
+                        <label for="currentPassword">Current Password</label>
+                        <input type="password" id="currentPassword" class="form-input" required autocomplete="current-password">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="newPassword">New Password</label>
+                        <input type="password" id="newPassword" class="form-input" required minlength="6" autocomplete="new-password">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="confirmNewPassword">Confirm New Password</label>
+                        <input type="password" id="confirmNewPassword" class="form-input" required minlength="6" autocomplete="new-password">
+                    </div>
+                </div>
+
+                <div class="profile-modal-actions">
+                    <button type="button" class="profile-btn-secondary" onclick="closeChangePasswordModal()">Cancel</button>
+                    <button type="submit" class="profile-btn-primary">Update Password</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="script_new.js"></script>
+</body>
+</html>

@@ -1,0 +1,50 @@
+[
+  {
+    "id": 1765439973859,
+    "name": "Akshata",
+    "email": "akshatavaddodagi@gmail.com",
+    "subject": "about server",
+    "category": "General",
+    "message": "Your server is so busy",
+    "rating": 5,
+    "status": "new",
+    "timestamp": "2025-12-11T13:29:33.859482",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 1767420433333,
+    "name": "Pavithra",
+    "email": "pavithrarenuka0309@gmail.com",
+    "subject": "about sever",
+    "category": "General",
+    "message": "it server slow\n",
+    "rating": 5,
+    "status": "new",
+    "timestamp": "2026-01-03T11:37:13.333846",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 1767716638940,
+    "name": "Pavithra",
+    "email": "snehaghasti6604@gmail.com",
+    "subject": "about crop recommedation behavior",
+    "category": "General",
+    "message": "crop recommdation is not working correctly",
+    "rating": 5,
+    "status": "new",
+    "timestamp": "2026-01-06T21:53:58.940295",
+    "ip_address": "127.0.0.1"
+  },
+  {
+    "id": 1767717908582,
+    "name": "Pavithra",
+    "email": "pavithrarenuka0309@gmail.com",
+    "subject": "about  predication",
+    "category": "General",
+    "message": "predication taking too much time",
+    "rating": 5,
+    "status": "new",
+    "timestamp": "2026-01-06T22:15:08.582998",
+    "ip_address": "127.0.0.1"
+  }
+]

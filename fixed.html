@@ -1,0 +1,948 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SmartCrop Karnataka - Fixed Version</title>
+    
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        body {
+            font-family: 'Poppins', sans-serif;
+            background-color: #F9FAFB;
+        }
+        
+        .navbar {
+            background: white !important;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .main-content {
+            margin-top: 80px;
+            min-height: calc(100vh - 160px);
+        }
+        
+        .page {
+            display: none;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        .hero-section {
+            padding: 4rem 0;
+            background: linear-gradient(135deg, #F9FAFB 0%, #ffffff 100%);
+        }
+        
+        .stat-card {
+            background: white;
+            padding: 1.5rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: transform 0.3s ease;
+        }
+        
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .action-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 15px;
+            text-align: center;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            cursor: pointer;
+            height: 100%;
+        }
+        
+        .action-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+        }
+        
+        .action-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #2196F3, #81C784);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 1.5rem;
+            color: white;
+            font-size: 2rem;
+        }
+        
+        .form-container {
+            background: white;
+            padding: 2.5rem;
+            border-radius: 15px;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+        
+        .btn-success {
+            background: linear-gradient(135deg, #4CAF50, #81C784);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+        }
+        
+        .btn-primary {
+            background: linear-gradient(135deg, #2196F3, #1976D2);
+            border: none;
+            border-radius: 10px;
+            padding: 0.75rem 2rem;
+            font-weight: 600;
+        }
+        
+        .result-card {
+            background: white;
+            border: 2px solid #E0E0E0;
+            border-radius: 15px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s ease;
+        }
+        
+        .result-card:hover {
+            border-color: #4CAF50;
+            transform: translateY(-5px);
+        }
+        
+        .crop-card {
+            background: white;
+            border: 2px solid #E0E0E0;
+            border-radius: 15px;
+            padding: 1.5rem;
+            text-align: center;
+            transition: all 0.3s ease;
+            height: 100%;
+        }
+        
+        .crop-card:hover {
+            border-color: #4CAF50;
+            transform: translateY(-5px);
+        }
+    </style>
+</head>
+<body>
+    <!-- Navigation -->
+    <nav class="navbar navbar-expand-lg navbar-light fixed-top">
+        <div class="container">
+            <a class="navbar-brand d-flex align-items-center" href="#" onclick="showPage('dashboard')">
+                <i class="fas fa-seedling text-success me-2"></i>
+                <span class="fw-bold">SmartCrop Karnataka</span>
+            </a>
+            
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link active" href="#" onclick="showPage('dashboard')">
+                            <i class="fas fa-home me-1"></i>Dashboard
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('crop-recommendation')">
+                            <i class="fas fa-leaf me-1"></i>Crop Recommendation
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('yield-prediction')">
+                            <i class="fas fa-chart-line me-1"></i>Yield Prediction
+                        </a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="#" onclick="showPage('feedback')">
+                            <i class="fas fa-comments me-1"></i>Feedback
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="main-content">
+        <!-- Dashboard Page -->
+        <div id="dashboard" class="page active">
+            <div class="container-fluid">
+                <!-- Hero Section -->
+                <section class="hero-section">
+                    <div class="row align-items-center min-vh-100">
+                        <div class="col-lg-6">
+                            <div class="hero-content">
+                                <h1 class="display-4 fw-bold text-dark mb-4">
+                                    SmartCrop <span class="text-success">Karnataka</span>
+                                </h1>
+                                <p class="lead text-muted mb-4">
+                                    Predict crop suitability and yield for Karnataka's districts using soil and weather data. 
+                                    Empower farmers with data-driven agricultural insights.
+                                </p>
+                                <div class="hero-stats row g-4">
+                                    <div class="col-6">
+                                        <div class="stat-card">
+                                            <div class="stat-icon">
+                                                <i class="fas fa-map-marker-alt"></i>
+                                            </div>
+                                            <div class="stat-info">
+                                                <h3>30+</h3>
+                                                <p>Districts</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-6">
+                                        <div class="stat-card">
+                                            <div class="stat-icon">
+                                                <i class="fas fa-seedling"></i>
+                                            </div>
+                                            <div class="stat-info">
+                                                <h3>15+</h3>
+                                                <p>Crop Types</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="hero-image text-center">
+                                <div class="image-placeholder d-inline-block">
+                                    <i class="fas fa-seedling" style="font-size: 8rem; color: #4CAF50;"></i>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+
+                <!-- Quick Actions -->
+                <section class="quick-actions py-5">
+                    <div class="container">
+                        <h2 class="text-center mb-5">Quick Actions</h2>
+                        <div class="row g-4">
+                            <div class="col-md-4">
+                                <div class="action-card" onclick="showPage('crop-recommendation')">
+                                    <div class="action-icon">
+                                        <i class="fas fa-leaf"></i>
+                                    </div>
+                                    <h5>Crop Recommendation</h5>
+                                    <p>Get personalized crop suggestions based on your soil and weather conditions.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="action-card" onclick="showPage('yield-prediction')">
+                                    <div class="action-icon">
+                                        <i class="fas fa-chart-line"></i>
+                                    </div>
+                                    <h5>Yield Prediction</h5>
+                                    <p>Predict expected crop yield using advanced machine learning models.</p>
+                                </div>
+                            </div>
+                            <div class="col-md-4">
+                                <div class="action-card" onclick="showPage('feedback')">
+                                    <div class="action-icon">
+                                        <i class="fas fa-comments"></i>
+                                    </div>
+                                    <h5>Share Feedback</h5>
+                                    <p>Help us improve by sharing your suggestions and experiences.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </section>
+            </div>
+        </div>
+
+        <!-- Crop Recommendation Page -->
+        <div id="crop-recommendation" class="page">
+            <div class="container py-5">
+                <div class="row">
+                    <div class="col-lg-8 mx-auto">
+                        <div class="page-header text-center mb-5">
+                            <h2 class="display-5 fw-bold text-dark">Crop Recommendation</h2>
+                            <p class="lead text-muted">Enter your soil and weather data to get personalized crop recommendations</p>
+                        </div>
+
+                        <div class="form-container">
+                            <form id="cropRecommendationForm">
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="district" class="form-label">
+                                                <i class="fas fa-map-marker-alt me-2"></i>District
+                                            </label>
+                                            <select class="form-select" id="district" required>
+                                                <option value="">Select District</option>
+                                                <option value="Bangalore Urban">Bangalore Urban</option>
+                                                <option value="Mysuru">Mysuru</option>
+                                                <option value="Tumakuru">Tumakuru</option>
+                                                <option value="Mandya">Mandya</option>
+                                                <option value="Hassan">Hassan</option>
+                                                <option value="Shivamogga">Shivamogga</option>
+                                                <option value="Davanagere">Davanagere</option>
+                                                <option value="Ballari">Ballari</option>
+                                                <option value="Kolar">Kolar</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="ph" class="form-label">
+                                                <i class="fas fa-vial me-2"></i>pH Value
+                                            </label>
+                                            <input type="number" class="form-control" id="ph" min="0" max="14" step="0.1" placeholder="6.5" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="nitrogen" class="form-label">
+                                                <i class="fas fa-atom me-2"></i>Nitrogen (N)
+                                            </label>
+                                            <input type="number" class="form-control" id="nitrogen" min="0" placeholder="50" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="phosphorus" class="form-label">
+                                                <i class="fas fa-atom me-2"></i>Phosphorus (P)
+                                            </label>
+                                            <input type="number" class="form-control" id="phosphorus" min="0" placeholder="40" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="potassium" class="form-label">
+                                                <i class="fas fa-atom me-2"></i>Potassium (K)
+                                            </label>
+                                            <input type="number" class="form-control" id="potassium" min="0" placeholder="30" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="rainfall" class="form-label">
+                                                <i class="fas fa-cloud-rain me-2"></i>Rainfall (mm)
+                                            </label>
+                                            <input type="number" class="form-control" id="rainfall" min="0" placeholder="800" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="temperature" class="form-label">
+                                                <i class="fas fa-thermometer-half me-2"></i>Temperature (°C)
+                                            </label>
+                                            <input type="number" class="form-control" id="temperature" min="0" placeholder="25" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="humidity" class="form-label">
+                                                <i class="fas fa-tint me-2"></i>Humidity (%)
+                                            </label>
+                                            <input type="number" class="form-control" id="humidity" min="0" max="100" placeholder="60" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="organicCarbon" class="form-label">
+                                                <i class="fas fa-leaf me-2"></i>Organic Carbon (%)
+                                            </label>
+                                            <input type="number" class="form-control" id="organicCarbon" min="0" max="10" step="0.1" placeholder="0.5" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Real-time Weather Display -->
+                                <div id="weatherDisplay" class="mt-4" style="display: none;">
+                                    <div class="alert alert-info">
+                                        <h6><i class="fas fa-cloud-sun me-2"></i>Real-time Weather Data</h6>
+                                        <div id="weatherInfo" class="row g-2"></div>
+                                    </div>
+                                </div>
+                                
+                                <div class="text-center mt-4">
+                                    <button type="submit" class="btn btn-success btn-lg px-5">
+                                        <i class="fas fa-search me-2"></i>Get Recommendation
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Results Section -->
+                        <div id="cropResults" class="mt-5" style="display: none;">
+                            <div class="form-container">
+                                <h3 class="mb-4">Recommended Crop</h3>
+                                <div id="cropCards" class="row g-4">
+                                    <!-- Results will be populated here -->
+                                </div>
+                                
+                                <!-- Market Price & Profitability Section -->
+                                <div id="profitabilitySection" class="mt-4" style="display: none;">
+                                    <h5 class="mb-3"><i class="fas fa-chart-line me-2"></i>Market Analysis & Profitability</h5>
+                                    <div id="profitabilityInfo" class="row g-3"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Yield Prediction Page -->
+        <div id="yield-prediction" class="page">
+            <div class="container py-5">
+                <div class="row">
+                    <div class="col-lg-8 mx-auto">
+                        <div class="page-header text-center mb-5">
+                            <h2 class="display-5 fw-bold text-dark">Yield Prediction</h2>
+                            <p class="lead text-muted">Predict expected crop yield using advanced machine learning models</p>
+                        </div>
+
+                        <div class="form-container">
+                            <form id="yieldPredictionForm">
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="yieldCrop" class="form-label">
+                                                <i class="fas fa-seedling me-2"></i>Crop Type
+                                            </label>
+                                            <select class="form-select" id="yieldCrop" required>
+                                                <option value="">Select Crop</option>
+                                                <option value="Paddy">Paddy</option>
+                                                <option value="Maize">Maize</option>
+                                                <option value="Sugarcane">Sugarcane</option>
+                                                <option value="Groundnut">Groundnut</option>
+                                                <option value="Soybean">Soybean</option>
+                                                <option value="Ragi">Ragi</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="yieldN" class="form-label">
+                                                <i class="fas fa-atom me-2"></i>Nitrogen (N)
+                                            </label>
+                                            <input type="number" class="form-control" id="yieldN" min="0" placeholder="50" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="yieldP" class="form-label">
+                                                <i class="fas fa-atom me-2"></i>Phosphorus (P)
+                                            </label>
+                                            <input type="number" class="form-control" id="yieldP" min="0" placeholder="40" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="yieldK" class="form-label">
+                                                <i class="fas fa-atom me-2"></i>Potassium (K)
+                                            </label>
+                                            <input type="number" class="form-control" id="yieldK" min="0" placeholder="30" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="yieldPh" class="form-label">
+                                                <i class="fas fa-vial me-2"></i>pH Value
+                                            </label>
+                                            <input type="number" class="form-control" id="yieldPh" min="0" max="14" step="0.1" placeholder="6.5" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="yieldRainfall" class="form-label">
+                                                <i class="fas fa-cloud-rain me-2"></i>Rainfall (mm)
+                                            </label>
+                                            <input type="number" class="form-control" id="yieldRainfall" min="0" placeholder="800" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="yieldTemperature" class="form-label">
+                                                <i class="fas fa-thermometer-half me-2"></i>Temperature (°C)
+                                            </label>
+                                            <input type="number" class="form-control" id="yieldTemperature" min="0" placeholder="25" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="yieldHumidity" class="form-label">
+                                                <i class="fas fa-tint me-2"></i>Humidity (%)
+                                            </label>
+                                            <input type="number" class="form-control" id="yieldHumidity" min="0" max="100" placeholder="60" required>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="yieldOrganicCarbon" class="form-label">
+                                                <i class="fas fa-leaf me-2"></i>Organic Carbon (%)
+                                            </label>
+                                            <input type="number" class="form-control" id="yieldOrganicCarbon" min="0" max="10" step="0.1" placeholder="0.5" required>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-center mt-4">
+                                    <button type="submit" class="btn btn-primary btn-lg px-5">
+                                        <i class="fas fa-chart-line me-2"></i>Predict Yield
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Results Section -->
+                        <div id="yieldResults" class="mt-5" style="display: none;">
+                            <div class="form-container">
+                                <h3 class="mb-4">Yield Prediction Results</h3>
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <div class="result-card">
+                                            <div class="result-icon">
+                                                <i class="fas fa-chart-line"></i>
+                                            </div>
+                                            <div class="result-info">
+                                                <h4 id="predictedYield">0</h4>
+                                                <p>Predicted Yield (kg/acre)</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="result-card">
+                                            <div class="result-icon">
+                                                <i class="fas fa-percentage"></i>
+                                            </div>
+                                            <div class="result-info">
+                                                <h4 id="confidenceLevel">0%</h4>
+                                                <p>Confidence Level</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                                
+                                <!-- Profitability Section -->
+                                <div id="yieldProfitabilitySection" class="mt-4" style="display: none;">
+                                    <h5 class="mb-3"><i class="fas fa-rupee-sign me-2"></i>Profitability Analysis</h5>
+                                    <div id="yieldProfitabilityInfo" class="row g-3"></div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Feedback Page -->
+        <div id="feedback" class="page">
+            <div class="container py-5">
+                <div class="row">
+                    <div class="col-lg-8 mx-auto">
+                        <div class="page-header text-center mb-5">
+                            <h2 class="display-5 fw-bold text-dark">User Feedback</h2>
+                            <p class="lead text-muted">Help us improve SmartCrop Karnataka by sharing your feedback</p>
+                        </div>
+
+                        <div class="form-container">
+                            <form id="feedbackForm">
+                                <div class="row g-4">
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="feedbackName" class="form-label">
+                                                <i class="fas fa-user me-2"></i>Name (Optional)
+                                            </label>
+                                            <input type="text" class="form-control" id="feedbackName" placeholder="Your name">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="form-group">
+                                            <label for="feedbackEmail" class="form-label">
+                                                <i class="fas fa-envelope me-2"></i>Email (Optional)
+                                            </label>
+                                            <input type="email" class="form-control" id="feedbackEmail" placeholder="your.email@example.com">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <label for="feedbackCategory" class="form-label">
+                                                <i class="fas fa-tag me-2"></i>Feedback Category
+                                            </label>
+                                            <select class="form-select" id="feedbackCategory" required>
+                                                <option value="">Select Category</option>
+                                                <option value="suggestion">Suggestion</option>
+                                                <option value="issue">Issue/Bug Report</option>
+                                                <option value="general">General Feedback</option>
+                                                <option value="feature">Feature Request</option>
+                                            </select>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-12">
+                                        <div class="form-group">
+                                            <label for="feedbackMessage" class="form-label">
+                                                <i class="fas fa-comment me-2"></i>Feedback Message
+                                            </label>
+                                            <textarea class="form-control" id="feedbackMessage" rows="6" placeholder="Please share your thoughts, suggestions, or report any issues..." required></textarea>
+                                        </div>
+                                    </div>
+                                </div>
+                                <div class="text-center mt-4">
+                                    <button type="submit" class="btn btn-success btn-lg px-5">
+                                        <i class="fas fa-paper-plane me-2"></i>Submit Feedback
+                                    </button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <!-- Feedback Success Message -->
+                        <div id="feedbackSuccess" class="alert alert-success mt-4" style="display: none;">
+                            <i class="fas fa-check-circle me-2"></i>
+                            <strong>Thank you for your feedback!</strong> We appreciate your input and will use it to improve SmartCrop Karnataka.
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer -->
+    <footer class="footer bg-dark text-light py-4 mt-5">
+        <div class="container">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <p class="mb-0">© 2025 SmartCrop Karnataka | Empowering Farmers with Data-Driven Insights</p>
+                </div>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    
+    <script>
+        // Simple navigation function
+        function showPage(pageName) {
+            console.log('Switching to page:', pageName);
+            
+            // Hide all pages
+            document.querySelectorAll('.page').forEach(page => {
+                page.classList.remove('active');
+            });
+
+            // Show selected page
+            const targetPage = document.getElementById(pageName);
+            if (targetPage) {
+                targetPage.classList.add('active');
+                console.log('Page shown:', pageName);
+            } else {
+                console.error('Page not found:', pageName);
+            }
+
+            // Update navigation
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.classList.remove('active');
+            });
+            
+            const activeNavLink = document.querySelector(`[onclick="showPage('${pageName}')"]`);
+            if (activeNavLink) {
+                activeNavLink.classList.add('active');
+            }
+        }
+
+        // Fetch weather data when district is selected
+        document.getElementById('district').addEventListener('change', function() {
+            const district = this.value;
+            if (district) {
+                fetchWeatherData(district);
+            } else {
+                document.getElementById('weatherDisplay').style.display = 'none';
+            }
+        });
+
+        // Fetch weather data
+        async function fetchWeatherData(district) {
+            try {
+                const response = await fetch(`/api/weather?district=${encodeURIComponent(district)}`);
+                const data = await response.json();
+                
+                if (data.success && data.weather) {
+                    displayWeatherData(data.weather);
+                    // Auto-fill weather fields
+                    document.getElementById('temperature').value = Math.round(data.weather.temperature);
+                    document.getElementById('humidity').value = data.weather.humidity;
+                    document.getElementById('rainfall').value = Math.round(data.weather.rainfall || 0);
+                }
+            } catch (error) {
+                console.error('Error fetching weather:', error);
+            }
+        }
+
+        // Display weather data
+        function displayWeatherData(weather) {
+            const weatherInfo = document.getElementById('weatherInfo');
+            weatherInfo.innerHTML = `
+                <div class="col-md-3"><strong>Temperature:</strong> ${Math.round(weather.temperature)}°C</div>
+                <div class="col-md-3"><strong>Humidity:</strong> ${weather.humidity}%</div>
+                <div class="col-md-3"><strong>Rainfall:</strong> ${Math.round(weather.rainfall || 0)} mm</div>
+                <div class="col-md-3"><strong>Condition:</strong> ${weather.description}</div>
+            `;
+            document.getElementById('weatherDisplay').style.display = 'block';
+        }
+
+        // Form handlers
+        document.getElementById('cropRecommendationForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            console.log('Crop recommendation form submitted');
+            
+            // Show loading
+            const button = this.querySelector('button[type="submit"]');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Getting Recommendation...';
+            button.disabled = true;
+            
+            try {
+                // Collect form data
+                const formData = {
+                    district: document.getElementById('district').value,
+                    ph: parseFloat(document.getElementById('ph').value),
+                    nitrogen: parseFloat(document.getElementById('nitrogen').value),
+                    phosphorus: parseFloat(document.getElementById('phosphorus').value),
+                    potassium: parseFloat(document.getElementById('potassium').value),
+                    rainfall: parseFloat(document.getElementById('rainfall').value),
+                    temperature: parseFloat(document.getElementById('temperature').value),
+                    humidity: parseFloat(document.getElementById('humidity').value),
+                    organicCarbon: parseFloat(document.getElementById('organicCarbon').value)
+                };
+
+                // Call API
+                const response = await fetch('/api/crop-recommendation', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    displayCropRecommendations([{
+                        name: result.predicted_crop,
+                        suitability: result.confidence,
+                        expectedYield: result.crop_info.expected_yield_range,
+                        soilConditions: result.crop_info.optimal_conditions,
+                        image: getCropEmoji(result.predicted_crop),
+                        predictedYield: result.predicted_yield,
+                        profitability: result.profitability,
+                        weather: result.weather_data
+                    }]);
+                } else {
+                    alert('Error: ' + (result.error || 'Failed to get recommendation'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error getting recommendation. Please try again.');
+            } finally {
+                // Reset button
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        });
+
+        document.getElementById('yieldPredictionForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+            console.log('Yield prediction form submitted');
+            
+            // Show loading
+            const button = this.querySelector('button[type="submit"]');
+            const originalText = button.innerHTML;
+            button.innerHTML = '<i class="fas fa-spinner fa-spin me-2"></i>Predicting Yield...';
+            button.disabled = true;
+            
+            try {
+                // Collect form data
+                const formData = {
+                    crop: document.getElementById('yieldCrop').value,
+                    ph: parseFloat(document.getElementById('yieldPh').value),
+                    nitrogen: parseFloat(document.getElementById('yieldN').value),
+                    phosphorus: parseFloat(document.getElementById('yieldP').value),
+                    potassium: parseFloat(document.getElementById('yieldK').value),
+                    rainfall: parseFloat(document.getElementById('yieldRainfall').value),
+                    temperature: parseFloat(document.getElementById('yieldTemperature').value),
+                    humidity: parseFloat(document.getElementById('yieldHumidity').value),
+                    organicCarbon: parseFloat(document.getElementById('yieldOrganicCarbon').value)
+                };
+
+                // Call API
+                const response = await fetch('/api/yield-prediction', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify(formData)
+                });
+
+                const result = await response.json();
+                
+                if (result.success) {
+                    document.getElementById('predictedYield').textContent = Math.round(result.predicted_yield);
+                    document.getElementById('confidenceLevel').textContent = Math.round(result.confidence) + '%';
+                    document.getElementById('yieldResults').style.display = 'block';
+                    
+                    // Display profitability if available
+                    if (result.profitability) {
+                        displayYieldProfitability(result.profitability);
+                    }
+                } else {
+                    alert('Error: ' + (result.error || 'Failed to predict yield'));
+                }
+            } catch (error) {
+                console.error('Error:', error);
+                alert('Error predicting yield. Please try again.');
+            } finally {
+                // Reset button
+                button.innerHTML = originalText;
+                button.disabled = false;
+            }
+        });
+
+        document.getElementById('feedbackForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            console.log('Feedback form submitted');
+            
+            // Show success message
+            document.getElementById('feedbackSuccess').style.display = 'block';
+            this.reset();
+            
+            // Hide success message after 5 seconds
+            setTimeout(() => {
+                document.getElementById('feedbackSuccess').style.display = 'none';
+            }, 5000);
+        });
+
+        function getCropEmoji(cropName) {
+            const cropEmojis = {
+                'Paddy': '🌾',
+                'Maize': '🌽',
+                'Sugarcane': '🎋',
+                'Groundnut': '🥜',
+                'Soybean': '🫘',
+                'Ragi': '🌾',
+                'Cotton': '🌿',
+                'Millets': '🌾'
+            };
+            return cropEmojis[cropName] || '🌱';
+        }
+
+        function displayCropRecommendations(recommendations) {
+            const resultsSection = document.getElementById('cropResults');
+            const cropCards = document.getElementById('cropCards');
+            
+            // Clear previous results
+            cropCards.innerHTML = '';
+            
+            // Create crop cards - ONLY ONE CROP
+            recommendations.forEach(crop => {
+                const card = document.createElement('div');
+                card.className = 'col-md-12'; // Full width for single crop
+                card.innerHTML = `
+                    <div class="crop-card">
+                        <div class="crop-image mb-3" style="font-size: 3rem;">${crop.image}</div>
+                        <h5>${crop.name}</h5>
+                        <div class="crop-info">
+                            <p><strong>Suitability:</strong> ${crop.suitability}%</p>
+                            <p><strong>Expected Yield:</strong> ${crop.expectedYield}</p>
+                            <p><strong>Predicted Yield:</strong> ${crop.predictedYield ? Math.round(crop.predictedYield) + ' kg/acre' : 'N/A'}</p>
+                            <p><strong>Soil Conditions:</strong> ${crop.soilConditions}</p>
+                        </div>
+                    </div>
+                `;
+                cropCards.appendChild(card);
+            });
+            
+            // Display profitability if available
+            if (recommendations[0].profitability) {
+                displayProfitability(recommendations[0].profitability);
+            }
+            
+            // Show results section
+            resultsSection.style.display = 'block';
+            resultsSection.scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function displayProfitability(profitability) {
+            const profitabilitySection = document.getElementById('profitabilitySection');
+            const profitabilityInfo = document.getElementById('profitabilityInfo');
+            
+            profitabilityInfo.innerHTML = `
+                <div class="col-md-3">
+                    <div class="result-card">
+                        <h6><i class="fas fa-rupee-sign"></i> Market Price</h6>
+                        <h5>₹${profitability.market_price_per_kg}/kg</h5>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="result-card">
+                        <h6><i class="fas fa-chart-line"></i> Estimated Revenue</h6>
+                        <h5>₹${profitability.estimated_revenue.toLocaleString()}</h5>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="result-card">
+                        <h6><i class="fas fa-star"></i> Profitability Score</h6>
+                        <h5>${profitability.profitability_score}/100</h5>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="result-card">
+                        <h6><i class="fas fa-weight"></i> Predicted Yield</h6>
+                        <h5>${profitability.predicted_yield_kg} kg/acre</h5>
+                    </div>
+                </div>
+            `;
+            
+            profitabilitySection.style.display = 'block';
+        }
+
+        function displayYieldProfitability(profitability) {
+            const profitabilitySection = document.getElementById('yieldProfitabilitySection');
+            const profitabilityInfo = document.getElementById('yieldProfitabilityInfo');
+            
+            profitabilityInfo.innerHTML = `
+                <div class="col-md-4">
+                    <div class="result-card">
+                        <h6><i class="fas fa-rupee-sign"></i> Market Price</h6>
+                        <h5>₹${profitability.market_price_per_kg}/kg</h5>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="result-card">
+                        <h6><i class="fas fa-chart-line"></i> Estimated Revenue</h6>
+                        <h5>₹${profitability.estimated_revenue.toLocaleString()}</h5>
+                    </div>
+                </div>
+                <div class="col-md-4">
+                    <div class="result-card">
+                        <h6><i class="fas fa-star"></i> Profitability Score</h6>
+                        <h5>${profitability.profitability_score}/100</h5>
+                    </div>
+                </div>
+            `;
+            
+            profitabilitySection.style.display = 'block';
+        }
+    </script>
+</body>
+</html>
+
